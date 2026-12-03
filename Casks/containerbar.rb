@@ -4,11 +4,17 @@ cask "containerbar" do
 
   url "https://github.com/warrendt/containerbar/releases/download/v#{version}/ContainerBar-#{version}-macos-arm64.zip"
   name "ContainerBar"
-  desc "macOS menu bar app for Apple container"
+  desc "Menu bar app for Apple container"
   homepage "https://github.com/warrendt/containerbar"
 
   depends_on arch: :arm64
   depends_on macos: :sequoia
 
   app "ContainerBar.app"
+
+  caveats <<~EOS
+    #{token} is ad-hoc signed and not notarized by Apple.
+    If macOS blocks the app on first launch, install with `--no-quarantine` or run:
+      xattr -cr /Applications/ContainerBar.app
+  EOS
 end

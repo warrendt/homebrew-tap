@@ -1,6 +1,6 @@
 cask "duobar" do
-  version "1.3.1"
-  sha256 "b9bfb9dea85a4bd8d81121567427b23c1a8aca8d7f16ad7f7cfeb50e1937747f"
+  version "1.4.2"
+  sha256 "97c1e565f07944ca94884ebefc30a93afaa6b6a6e1fb28d70e2d01081a7cbfef"
 
   url "https://github.com/Mikeli7666/DuoBar/releases/download/v#{version}/DuoBar-#{version}.dmg"
   name "DuoBar"
