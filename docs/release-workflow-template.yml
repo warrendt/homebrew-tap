@@ -1,0 +1,106 @@
+# Template GitHub Actions workflow for building, Developer ID signing,
+# notarizing, stapling, and uploading a macOS app release asset to
+# warrendt/homebrew-tap (or a dedicated public releases repo).
+#
+# Required repository secrets:
+#   MACOS_CERTIFICATE_P12_BASE64  Base64-encoded Developer ID Application .p12
+#   MACOS_CERTIFICATE_PASSWORD    Password protecting the .p12 export
+#   MACOS_SIGN_IDENTITY           e.g. "Developer ID Application: Warren du Toit (DN6262TE7P)"
+#   APPLE_NOTARY_KEY_BASE64       Base64-encoded App Store Connect API AuthKey_<KEY_ID>.p8
+#   APPLE_NOTARY_KEY_ID           App Store Connect API Key ID
+#   APPLE_NOTARY_ISSUER_ID        App Store Connect API Issuer UUID
+#   TAP_RELEASE_TOKEN             Fine-grained PAT with Contents: write on warrendt/homebrew-tap
+
+name: Release Signed macOS App
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (e.g. 0.1.0)"
+        required: true
+      app_slug:
+        description: "Tap release tag prefix (stressbar | chezbar | docvoice)"
+        required: true
+
+jobs:
+  release-macos:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Import Developer ID certificate
+        env:
+          MACOS_CERTIFICATE_P12_BASE64: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+        run: |
+          KEYCHAIN_PATH="$RUNNER_TEMP/app-signing.keychain-db"
+          KEYCHAIN_PASS="$(openssl rand -hex 24)"
+          P12_PATH="$RUNNER_TEMP/dev-id.p12"
+          printf '%s' "$MACOS_CERTIFICATE_P12_BASE64" | base64 --decode > "$P12_PATH"
+          security create-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+          security import "$P12_PATH" -P "$MACOS_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+          security list-keychains -d user -s "$KEYCHAIN_PATH" $(security list-keychains -d user | tr -d '"')
+          rm -f "$P12_PATH"
+
+      - name: Build & sign app bundle
+        env:
+          CODESIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
+          STRESSBAR_SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
+          SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
+        run: |
+          # Replace with the app's packaging script, e.g.:
+          #   STRESSBAR_VERSION="${{ inputs.version }}" ./Scripts/package_app.sh --no-cli-wrapper
+          #   CHEZBAR_VERSION="${{ inputs.version }}" ./scripts/package-app.sh
+          #   APP_VERSION="${{ inputs.version }}" ./build-app.sh --no-install --sign developer-id
+          echo "Configure the app-specific build command here"
+          exit 1
+
+      - name: Notarize, staple, verify, and archive
+        env:
+          APPLE_NOTARY_KEY_BASE64: ${{ secrets.APPLE_NOTARY_KEY_BASE64 }}
+          APPLE_NOTARY_KEY_ID: ${{ secrets.APPLE_NOTARY_KEY_ID }}
+          APPLE_NOTARY_ISSUER_ID: ${{ secrets.APPLE_NOTARY_ISSUER_ID }}
+        run: |
+          KEY_FILE="$RUNNER_TEMP/AuthKey_${APPLE_NOTARY_KEY_ID}.p8"
+          trap 'rm -f "$KEY_FILE"' EXIT
+          printf '%s' "$APPLE_NOTARY_KEY_BASE64" | base64 --decode > "$KEY_FILE"
+
+          APP_PATH="dist/MyApp.app" # adjust per app
+          APP_NAME="MyApp"          # adjust per app
+          VER="${{ inputs.version }}"
+          ARCHIVE="${APP_NAME}-${VER}-macos-arm64.zip"
+
+          codesign --verify --deep --strict --verbose=2 "$APP_PATH"
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "$RUNNER_TEMP/notary.zip"
+          xcrun notarytool submit "$RUNNER_TEMP/notary.zip" \
+            --key "$KEY_FILE" \
+            --key-id "$APPLE_NOTARY_KEY_ID" \
+            --issuer "$APPLE_NOTARY_ISSUER_ID" \
+            --wait
+          xcrun stapler staple "$APP_PATH"
+          xcrun stapler validate "$APP_PATH"
+          spctl -a -vv -t exec "$APP_PATH"
+
+          mkdir -p release-assets
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "release-assets/${ARCHIVE}"
+          shasum -a 256 "release-assets/${ARCHIVE}" > "release-assets/${ARCHIVE}.sha256"
+
+      - name: Publish release asset to public tap repo
+        env:
+          GH_TOKEN: ${{ secrets.TAP_RELEASE_TOKEN }}
+        run: |
+          TAG="${{ inputs.app_slug }}-v${{ inputs.version }}"
+          gh release create "$TAG" release-assets/* \
+            --repo warrendt/homebrew-tap \
+            --title "${{ inputs.app_slug }} v${{ inputs.version }}" \
+            --notes "Signed and notarized macOS arm64 release for ${{ inputs.app_slug }} v${{ inputs.version }}."
+
+      - name: Clean up temporary signing keychain
+        if: always()
+        run: security delete-keychain "$RUNNER_TEMP/app-signing.keychain-db" 2>/dev/null || true

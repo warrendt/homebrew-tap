@@ -1,0 +1,37 @@
+name: Audit Tap Casks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  audit:
+    name: Homebrew style & audit
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout tap
+        uses: actions/checkout@v4
+
+      - name: Link tap into Homebrew
+        run: |
+          TAP_DIR="$(brew --repository)/Library/Taps/warrendt/homebrew-tap"
+          mkdir -p "$(dirname "$TAP_DIR")"
+          rm -rf "$TAP_DIR"
+          ln -s "$GITHUB_WORKSPACE" "$TAP_DIR"
+          brew trust warrendt/tap
+
+      - name: Run brew style
+        run: brew style warrendt/tap
+
+      - name: Run brew audit (strict offline)
+        run: |
+          for file in Casks/*.rb; do
+            token="$(basename "$file" .rb)"
+            echo "::group::Auditing warrendt/tap/$token"
+            brew audit --cask --strict "warrendt/tap/$token"
+            echo "::endgroup::"
+          done
