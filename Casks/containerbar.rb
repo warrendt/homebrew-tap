@@ -4,11 +4,15 @@ cask "containerbar" do
 
   url "https://github.com/warrendt/containerbar/releases/download/v#{version}/ContainerBar-#{version}-macos-arm64.zip"
   name "ContainerBar"
-  desc "macOS menu bar app for Apple container"
+  desc "Menu bar app for Apple container"
   homepage "https://github.com/warrendt/containerbar"
 
   depends_on arch: :arm64
   depends_on macos: :sequoia
 
   app "ContainerBar.app"
+
+  uninstall quit: "io.github.warrendt.containerbar"
+
+  zap trash: "~/Library/Preferences/io.github.warrendt.containerbar.plist"
 end
