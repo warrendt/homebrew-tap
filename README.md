@@ -26,9 +26,9 @@ brew install --cask duobar
 | --- | --- | --- | --- | --- | --- |
 | `duobar` | `DuoBar.app` | `1.4.2` | 13 (Ventura) | universal | **Live** — Developer ID signed, notarized, stapled |
 | `containerbar` | `ContainerBar.app` | `0.1.0` | 15 (Sequoia) | `arm64` | **Needs upstream re-release** — `v0.1.0` is ad-hoc signed and rejected by Gatekeeper |
-| `stressbar` | `StressBar.app` | `0.1.0` | 27 (Golden Gate) | `arm64` | **Staged** — Developer ID signed locally; awaiting notarization + `stressbar-v0.1.0` release |
-| `chezbar` | `chezmoi-bar.app` | `0.1.0` | 15 (Sequoia) | `arm64` | **Staged** — Developer ID signed locally; awaiting notarization + `chezbar-v0.1.0` release |
-| `docvoice` | `DocVoice.app` | `1.2.0` | 14 (Sonoma) | `arm64` | **Staged** — Developer ID signed locally; awaiting notarization + `docvoice-v1.2.0` release |
+| `stressbar` | `StressBar.app` | `0.1.0` | 27 (Golden Gate) | `arm64` | **Staged (notarized locally)** — signed, notarized & stapled zip ready to publish as `stressbar-v0.1.0` |
+| `chezbar` | `chezmoi-bar.app` | `0.1.0` | 15 (Sequoia) | `arm64` | **Staged (notarized locally)** — signed, notarized & stapled zip ready to publish as `chezbar-v0.1.0` |
+| `docvoice` | `DocVoice.app` | `1.2.0` | 14 (Sonoma) | `arm64` | **Staged (notarized locally)** — signed, notarized & stapled zip ready to publish as `docvoice-v1.2.0` |
 
 ### StressBar
 Menu bar heart-rate stress monitor and meeting-correlation tracker (`dev.wdt.stressbar`).
