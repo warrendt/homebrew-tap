@@ -1,9 +1,6 @@
-# Staged cask: release tag `docvoice-v1.2.0` is not yet published on
-# warrendt/homebrew-tap. SHA-256 is from the notarized, stapled local release zip
-# ready to upload once approved.
 cask "docvoice" do
-  version "1.2.0"
-  sha256 "daa75d69c86f8413efe58cf6ab91a3d169f03747b664daae8531cac4c327873a"
+  version "1.3.0"
+  sha256 "da917a8580b03044f684dd5d508304d264d1918574d08f80cc77575f3a8af414"
 
   url "https://github.com/warrendt/homebrew-tap/releases/download/docvoice-v#{version}/DocVoice-#{version}-macos-arm64.zip"
   name "DocVoice"

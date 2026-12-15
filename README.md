@@ -26,9 +26,9 @@ brew install --cask duobar
 | --- | --- | --- | --- | --- | --- |
 | `duobar` | `DuoBar.app` | `1.4.2` | 13 (Ventura) | universal | **Live** — Developer ID signed, notarized, stapled |
 | `containerbar` | `ContainerBar.app` | `0.1.0` | 15 (Sequoia) | `arm64` | **Needs upstream re-release** — `v0.1.0` is ad-hoc signed and rejected by Gatekeeper |
-| `stressbar` | `StressBar.app` | `0.1.0` | 27 (Golden Gate) | `arm64` | **Staged (notarized locally)** — signed, notarized & stapled zip ready to publish as `stressbar-v0.1.0` |
-| `chezbar` | `chezmoi-bar.app` | `0.1.0` | 15 (Sequoia) | `arm64` | **Staged (notarized locally)** — signed, notarized & stapled zip ready to publish as `chezbar-v0.1.0` |
-| `docvoice` | `DocVoice.app` | `1.2.0` | 14 (Sonoma) | `arm64` | **Staged (notarized locally)** — signed, notarized & stapled zip ready to publish as `docvoice-v1.2.0` |
+| `stressbar` | `StressBar.app` | `0.1.0` | 27 (Golden Gate) | `arm64` | **Live** — Developer ID signed, notarized, stapled |
+| `chezbar` | `chezmoi-bar.app` | `0.2.0` | 15 (Sequoia) | `arm64` | **Live** — Developer ID signed, notarized, stapled |
+| `docvoice` | `DocVoice.app` | `1.3.0` | 14 (Sonoma) | `arm64` | **Live** — Developer ID signed, notarized, stapled |
 
 ### StressBar
 Menu bar heart-rate stress monitor and meeting-correlation tracker (`dev.wdt.stressbar`).
@@ -41,7 +41,7 @@ Menu bar document reader with neural text-to-speech (`com.warren.docvoice`).
 
 ## Release Asset Hosting for Private Source Repos
 
-`stressbar`, `chezbar`, and `DocVoice` live in private GitHub repositories, which unauthenticated `brew install --cask` cannot download from. Their signed, notarized macOS release archives are staged to be published as GitHub Releases directly on this public `warrendt/homebrew-tap` repo using per-app release tags:
+`stressbar`, `chezbar`, and `DocVoice` live in private GitHub repositories, which unauthenticated `brew install --cask` cannot download from. Their signed, notarized macOS release archives are published as GitHub Releases directly on this public `warrendt/homebrew-tap` repo using per-app release tags:
 
 - `stressbar-v<version>` → `StressBar-<version>-macos-arm64.zip`
 - `chezbar-v<version>` → `chezmoi-bar-<version>-macos-arm64.zip`
