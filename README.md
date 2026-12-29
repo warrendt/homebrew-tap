@@ -29,6 +29,7 @@ brew install --cask duobar
 | `stressbar` | `StressBar.app` | `0.1.0` | 27 (Golden Gate) | `arm64` | **Live** — Developer ID signed, notarized, stapled |
 | `chezbar` | `chezmoi-bar.app` | `0.2.0` | 15 (Sequoia) | `arm64` | **Live** — Developer ID signed, notarized, stapled |
 | `docvoice` | `DocVoice.app` | `1.3.0` | 14 (Sonoma) | `arm64` | **Live** — Developer ID signed, notarized, stapled |
+| `dashtouch` | `Dashtouch.app` | `0.1.1` | 15 (Sequoia) | `arm64` | **Live** — Developer ID signed, notarized, stapled |
 
 ### StressBar
 Menu bar heart-rate stress monitor and meeting-correlation tracker (`dev.wdt.stressbar`).
@@ -38,6 +39,10 @@ Menu bar status monitor and safe actions for `chezmoi` dotfiles (`dev.waza.chezm
 
 ### DocVoice
 Menu bar document reader with neural text-to-speech (`com.warren.docvoice`).
+
+### Dashtouch
+Menu bar controls for an ESP32-S3 fingerprint reader (`com.dashtouch.menubar`).
+Before uninstalling or upgrading, turn off the built-in helper and menu app login options in **Dashtouch > Settings > General**.
 
 ## Release Asset Hosting for Private Source Repos
 
