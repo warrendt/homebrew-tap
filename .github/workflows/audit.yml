@@ -7,6 +7,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   audit:
     name: Homebrew style & audit
@@ -41,6 +44,7 @@ jobs:
       - name: Run brew audit (strict online)
         shell: bash
         env:
+          HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
           BASE_REF: ${{ github.base_ref }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
