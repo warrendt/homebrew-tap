@@ -7,6 +7,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   audit:
     name: Homebrew style & audit
@@ -14,7 +17,9 @@ jobs:
 
     steps:
       - name: Checkout tap
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Link tap into Homebrew
         run: |
@@ -35,3 +40,28 @@ jobs:
             brew audit --cask --strict "warrendt/tap/$token"
             echo "::endgroup::"
           done
+
+      - name: Run brew audit (strict online)
+        shell: bash
+        env:
+          HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
+          BASE_REF: ${{ github.base_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          changed="$RUNNER_TEMP/changed-casks"
+          if [[ -n "$BASE_REF" ]]; then
+            echo "Checking casks against $BASE_REF ($BASE_SHA)"
+            git diff --name-only -z --diff-filter=d "$BASE_SHA" HEAD -- ':(glob)Casks/*.rb' > "$changed"
+          fi
+          if [[ -z "$BASE_REF" || ! -s "$changed" ]]; then
+            printf '%s\0' Casks/dashtouch.rb > "$changed"
+          fi
+
+          status=0
+          while IFS= read -r -d '' file; do
+            token="$(basename "$file" .rb)"
+            echo "::group::Online audit of warrendt/tap/$token"
+            brew audit --cask --online --strict "warrendt/tap/$token" || status=1
+            echo "::endgroup::"
+          done < "$changed"
+          exit "$status"
