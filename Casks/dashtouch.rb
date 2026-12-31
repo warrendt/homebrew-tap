@@ -1,6 +1,6 @@
 cask "dashtouch" do
-  version "0.1.1"
-  sha256 "72b698e066ced565cea9a1bd6aa568e0d893b8d44e4060559793cec3455346fc"
+  version "0.1.2"
+  sha256 "1b5a1d766193519d7f34b2e1d8e2090c2c1cfb595023512764acae4aff7242a2"
 
   url "https://github.com/warrendt/dashtouch/releases/download/v#{version}/Dashtouch-#{version}-macOS-arm64.zip"
   name "Dashtouch"
