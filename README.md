@@ -29,7 +29,7 @@ brew install --cask duobar
 | `stressbar` | `StressBar.app` | `0.1.0` | 27 (Golden Gate) | `arm64` | **Live** — Developer ID signed, notarized, stapled |
 | `chezbar` | `chezmoi-bar.app` | `0.2.0` | 15 (Sequoia) | `arm64` | **Live** — Developer ID signed, notarized, stapled |
 | `docvoice` | `DocVoice.app` | `1.3.0` | 14 (Sonoma) | `arm64` | **Live** — Developer ID signed, notarized, stapled |
-| `dashtouch` | `Dashtouch.app` | `0.1.1` | 15 (Sequoia) | `arm64` | **Live** — Developer ID signed, notarized, stapled |
+| `dashtouch` | `Dashtouch.app` | `0.1.2` | 15 (Sequoia) | `arm64` | **Live** — Developer ID signed, notarized, stapled |
 
 ### StressBar
 Menu bar heart-rate stress monitor and meeting-correlation tracker (`dev.wdt.stressbar`).
